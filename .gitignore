@@ -1,0 +1,110 @@
+# =============================================================================
+#  EBAZ4205 (Zynq-7010) — Vivado project + Vitis Unified workspace
+#
+#  Policy: track hand-written sources and the minimal "recipe" files.
+#          Ignore anything Vivado/Vitis regenerates, logs, IDE state,
+#          and large binaries.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+#  Vivado — generated project directories (rebuilt from .xpr + .srcs)
+# -----------------------------------------------------------------------------
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.tmp/
+.Xil/
+
+# test_ebaz.gen is fully generated, EXCEPT the BD HDL wrapper, which the
+# .xpr references directly by path ($PGENDIR/.../hdl/design_1_wrapper.v).
+/test_ebaz.gen/**
+!/test_ebaz.gen/**/
+!/test_ebaz.gen/sources_1/bd/design_1/hdl/design_1_wrapper.v
+
+# IP Packager "edit in project" scratch projects
+/ip_repo/edit_*
+
+# Stray output dir created when a report path resolved to "NONE"
+/NONE/
+
+# Vivado logs, journals, backups, crash dumps, telemetry
+*.jou
+*.log
+*.str
+*.backup.*
+nlviewcommon.logfile
+hs_err_pid*
+webtalk*
+usage_statistics_webtalk.*
+vivado_pid*.zip
+
+# Hardware handoff: keep ONLY the canonical export at the root
+# (Vitis copies it into the platform; design_1_wrapper.xsa is a stale export)
+*.xsa
+!/test_ebaz.xsa
+
+
+# -----------------------------------------------------------------------------
+#  Vitis Unified — workspace-level IDE state
+# -----------------------------------------------------------------------------
+/_ide/
+.vitisWorkspace.json
+.peers.ini
+/.rigel_lopper/
+
+# Platform component "test_ebaz": keep only its recipe (vitis-comp.json and
+# resources/). BSPs, FSBL, sdt, export/ and logs are regenerated from the XSA.
+/test_ebaz/*
+!/test_ebaz/vitis-comp.json
+!/test_ebaz/resources/
+
+# Application component "llama_inference": keep src/, vitis-comp.json,
+# _ide/launch.json and scripts. bitstream/psinit/checksum are copied in by Vitis.
+/llama_inference/_ide/*
+!/llama_inference/_ide/launch.json
+
+
+# -----------------------------------------------------------------------------
+#  Build outputs (CMake / GCC / boot images)
+# -----------------------------------------------------------------------------
+build/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.d
+*.a
+*.elf
+*.elf.size
+*.map
+*.bit
+*.bin
+*.BIN
+*.mcs
+*.prm
+*.pdi
+
+# Large/proprietary binaries — never commit
+#   nand_backup/ : 128 MB raw dump of the stock EBAZ4205 NAND (over GitHub's
+#                  100 MB limit; contains vendor firmware + its rootfs)
+/nand_backup/
+
+# LLM weights/tokenizer (llama2.c format, reproducible via its export script).
+# Covered by *.bin above. To commit the small tokenizer anyway, uncomment:
+# !/llama_inference/tokenizer.bin
+
+
+# -----------------------------------------------------------------------------
+#  Editors / language servers / OS cruft
+# -----------------------------------------------------------------------------
+.vscode/
+.cache/
+.compile_commands/
+compile_commands.json
+*.swp
+*~
+.~lock.*#
+.DS_Store
+Thumbs.db
