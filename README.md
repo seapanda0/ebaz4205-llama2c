@@ -5,8 +5,22 @@ A Vivado + Vitis Unified (2026.1) project for the EBAZ4205 board
 the Cortex-A9, using int8-quantised inference adapted from
 [Andrej Karpathy's llama2.c](https://github.com/karpathy/llama2.c) (`runq.c`).
 
-The PL design is a PS7 block design with two AXI GPIOs and a custom AXI4-Lite
-test IP.
+## Scope: software only, no PL acceleration
+
+This repository is a **pure software** port. All of the inference runs on the
+ARM Cortex-A9 (PS), on a single core, in plain C. The model is loaded, run and
+sampled entirely by the CPU.
+
+The FPGA fabric (PL) plays **no part in running the model**. The PL design is
+a PS7 block design with two AXI GPIOs and a custom AXI4-Lite test IP, left over
+from earlier bring-up experiments. The inference code never uses them. They are
+kept only because the Vitis platform is built from this hardware export.
+
+Expect about 9 tokens per second on stories15M.
+
+FPGA (PL) acceleration of the model is a separate project in a separate
+repository, `ebaz4205-transformer-accel`, which is built on top of this port.
+Nothing in this repository depends on it.
 
 ## Repository layout
 
@@ -16,7 +30,7 @@ test IP.
 | `test_ebaz.srcs/` | Block design (`design_1.bd`) and IP configs (`.xci`) |
 | `test_ebaz.gen/.../design_1_wrapper.v` | BD HDL wrapper (the only generated file kept, since the `.xpr` references it) |
 | `src/`, `constr/` | Top-level HDL and constraints (`test.xdc`) |
-| `ip_repo/axi4_lite_test_1_0/` | Custom AXI4-Lite IP (HDL, driver, packaging) |
+| `ip_repo/axi4_lite_test_1_0/` | Custom AXI4-Lite test IP (HDL, driver, packaging); a bring-up experiment, not used for inference |
 | `test_ebaz.xsa` | Hardware export used by the Vitis platform |
 | `test_ebaz/` | Vitis platform component (only `vitis-comp.json` and `resources/` are tracked) |
 | `llama_inference/` | Vitis application: llama2.c inference (`src/main.c`) |
